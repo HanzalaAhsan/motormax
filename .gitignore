@@ -1,0 +1,30 @@
+# Local tooling, environments and generated artifacts
+.tools/
+.venv/
+.env
+.env.*
+!.env.example
+!.env.production.example
+backend/.venv/
+backend/.env
+frontend/.env
+backend/media/
+backend/test_media/
+backend/staticfiles/
+backend/openapi-schema.yml
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.coverage
+htmlcov/
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/blob-report/
+*.log
+celerybeat-schedule*
+
+# Internal documents (kept out of the public repository)
+LIVE_AUCTION_MODULE_COMPLETE_SPECIFICATION.md
+PROJECT_IMPLEMENTATION_PLAN.md

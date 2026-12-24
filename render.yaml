@@ -1,0 +1,126 @@
+# Render Blueprint — free, no-VM deployment for MotorMax Auctions.
+#
+# Architecture:
+#   motormax-web  (Render Static Site, free)   -> React SPA at https://motormax-web.onrender.com
+#   motormax-api  (Render Web Service, free)   -> Django ASGI + WebSockets at https://motormax-api.onrender.com
+#   Neon          (free PostgreSQL)            -> DATABASE_URL (set manually in Render)
+#   Upstash       (free Redis, TLS)            -> REDIS_URL (set manually in Render)
+#
+# Both Render services sit under onrender.com, so session/CSRF cookies are same-site
+# and work without a custom domain. Celery runs in eager mode (CELERY_TASK_ALWAYS_EAGER);
+# an external cron (cron-job.org, every minute) calls /api/v1/internal/tick/ with the
+# X-Tick-Token header to start/close auctions and keep the free web service awake.
+#
+# Steps: see deploy/RENDER_FREE_DEPLOY.md
+#
+# Note: if the service name "motormax-api" is already taken, Render will ask you to
+# change it; then update DJANGO_ALLOWED_HOSTS and the static site VITE_* URLs to match.
+
+services:
+  - type: web
+    name: motormax-api
+    runtime: python
+    rootDir: backend
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /api/v1/auctions/live/
+    buildCommand: pip install -r requirements/base.txt && python manage.py collectstatic --noinput && python manage.py migrate --noinput
+    startCommand: daphne -b 0.0.0.0 -p $PORT config.asgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - key: DJANGO_DEBUG
+        value: "False"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        value: motormax-api.onrender.com,localhost,127.0.0.1
+      - key: FRONTEND_URL
+        value: https://motormax-web.onrender.com
+      - key: CORS_ALLOWED_ORIGINS
+        value: https://motormax-web.onrender.com
+      - key: CSRF_TRUSTED_ORIGINS
+        value: https://motormax-web.onrender.com
+      - key: WS_ALLOWED_ORIGINS
+        value: https://motormax-web.onrender.com
+      - key: SESSION_COOKIE_SECURE
+        value: "True"
+      - key: CSRF_COOKIE_SECURE
+        value: "True"
+      # *.onrender.com services are different sites, so cookies must be
+      # SameSite=None; Secure to be sent between the web and API services.
+      - key: SESSION_COOKIE_SAMESITE
+        value: "None"
+      - key: CSRF_COOKIE_SAMESITE
+        value: "None"
+      - key: EXPOSE_DEV_TOKENS
+        value: "False"
+      - key: CELERY_TASK_ALWAYS_EAGER
+        value: "True"
+      - key: TICK_TOKEN
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
+      # Media storage on Neon S3-compatible object storage (bucket "uploads").
+      # Path-style addressing is required by the Neon storage endpoint.
+      # Provide AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY when prompted (sync: false).
+      - key: MEDIA_STORAGE
+        value: s3
+      - key: AWS_STORAGE_BUCKET_NAME
+        value: uploads
+      - key: AWS_S3_ENDPOINT_URL
+        value: https://br-billowing-flower-bi106ooh.storage.c-5.ap-southeast-1.aws.neon.tech
+      - key: AWS_S3_REGION_NAME
+        value: ap-southeast-1
+      - key: AWS_S3_ADDRESSING_STYLE
+        value: path
+      - key: AWS_S3_SIGNATURE_VERSION
+        value: s3v4
+      - key: AWS_QUERYSTRING_AUTH
+        value: "True"
+      - key: AWS_QUERYSTRING_EXPIRE
+        value: "3600"
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      # Email delivery over HTTPS via Brevo's transactional API. Render's free
+      # instances block outbound SMTP (smtp.gmail.com:587 timed out in testing).
+      # Create a free Brevo account, verify the sender email below, create an API
+      # key and paste it as BREVO_API_KEY (sync: false). ResendEmailBackend is also
+      # available: set EMAIL_BACKEND=common.email_backends.ResendEmailBackend and
+      # RESEND_API_KEY. If delivery fails, signup/bids still work and links are logged.
+      - key: EMAIL_BACKEND
+        value: common.email_backends.BrevoEmailBackend
+      - key: BREVO_API_KEY
+        sync: false
+      - key: EMAIL_TIMEOUT
+        value: "10"
+      - key: DEFAULT_FROM_EMAIL
+        value: "MotorMax Auctions <hanzalaahsan1000@gmail.com>"
+
+  - type: web
+    name: motormax-web
+    runtime: static
+    rootDir: frontend
+    branch: main
+    autoDeploy: true
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: VITE_API_BASE_URL
+        value: https://motormax-api.onrender.com/api/v1
+      - key: VITE_WS_BASE_URL
+        value: wss://motormax-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

@@ -1,0 +1,21 @@
+# MotorMax Auctions — Caddy reverse proxy with automatic HTTPS (Let's Encrypt).
+#
+# Copy to /etc/caddy/Caddyfile and replace <VM_PUBLIC_IP> with your VM's public IP.
+# Using <IP>.nip.io gives you a free hostname that resolves to the VM and works with
+# Let's Encrypt HTTP-01 validation — no domain purchase or DNS setup required.
+#
+# Example: 129.146.12.34.nip.io
+#
+# Caddy proxies everything (SPA, /api, /ws, /media) to the frontend nginx container
+# on 127.0.0.1:8080, which in turn proxies API/WebSocket traffic to Django and serves
+# uploaded media from the shared volume. Because the browser talks to a single origin,
+# session + CSRF cookies and WebSockets work without cross-site configuration.
+
+<VM_PUBLIC_IP>.nip.io {
+    encode zstd gzip
+
+    reverse_proxy 127.0.0.1:8080 {
+        header_up X-Forwarded-Proto https
+        header_up X-Forwarded-Host {host}
+    }
+}

@@ -1,0 +1,11 @@
+.venv
+__pycache__
+*.pyc
+.env
+media
+test_media
+staticfiles
+.pytest_cache
+.coverage
+htmlcov
+openapi-schema.yml

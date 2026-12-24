@@ -78,7 +78,7 @@ Images are stored in the bucket and served to the browser via fresh presigned UR
 ## 4. Deploy both Render services from the Blueprint
 
 1. Sign up / log in at **https://render.com** with GitHub (no card needed for free plans).
-2. **New + → Blueprint** → select your `HanzalaAhsan/motormax-live-auction` repository → **Connect**.
+2. **New + → Blueprint** → select your `HanzalaAhsan/motormax` repository → **Connect**.
 3. Render reads `render.yaml` and shows two services:
    - `motormax-api` (Python web service, free)
    - `motormax-web` (static site, free)

@@ -1,0 +1,22 @@
+:root {
+  /* MotorMax dark automotive theme tokens */
+  --background: #0b0f0e;
+  --surface: #121917;
+  --surface-elevated: #19221f;
+  --border: #26332e;
+  --foreground: #f3f7f4;
+  --muted-foreground: #9aa9a1;
+  --primary: #10b981;
+  --primary-hover: #059669;
+  --primary-soft: rgba(16, 185, 129, 0.12);
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --danger: #ef4444;
+  --danger-soft: rgba(239, 68, 68, 0.12);
+  --warning-soft: rgba(245, 158, 11, 0.12);
+  --info: #38bdf8;
+  --radius-card: 16px;
+  --radius-control: 10px;
+
+  color-scheme: dark;
+}

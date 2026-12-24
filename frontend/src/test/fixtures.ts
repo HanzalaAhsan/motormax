@@ -1,0 +1,105 @@
+import type { Auction, AuctionState, User } from "@/types/api";
+
+export function makeAuction(overrides: Partial<Auction> = {}): Auction {
+  const now = new Date();
+  const serverTime = now.toISOString();
+  return {
+    id: "11111111-1111-4111-8111-111111111111",
+    title: "2021 Toyota Corolla Altis Grande",
+    description: "Single-owner sedan",
+    terms_version: "v1",
+    status: "LIVE",
+    currency: "PKR",
+    starting_price: "4850000.00",
+    current_price: "5050000.00",
+    minimum_next_bid: "5100000.00",
+    minimum_increment: "50000.00",
+    has_bids: true,
+    has_reserve: true,
+    bids_count: 3,
+    participants_count: 2,
+    is_featured: true,
+    start_at: new Date(now.getTime() - 60 * 60 * 1000).toISOString(),
+    end_at: new Date(now.getTime() + 3 * 60 * 60 * 1000).toISOString(),
+    effective_end_at: new Date(now.getTime() + 3 * 60 * 60 * 1000).toISOString(),
+    anti_sniping_enabled: true,
+    extension_seconds: 30,
+    maximum_extensions: 3,
+    extension_count: 0,
+    published_at: new Date(now.getTime() - 90 * 60 * 1000).toISOString(),
+    closed_at: null,
+    created_at: new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString(),
+    vehicle: {
+      id: "22222222-2222-4222-8222-222222222222",
+      make: "Toyota",
+      model: "Corolla",
+      variant: "Altis Grande",
+      year: 2021,
+      mileage: 38500,
+      transmission: "cvt",
+      fuel_type: "petrol",
+      body_type: "sedan",
+      exterior_color: "Black",
+      registration_city: "Lahore",
+      location: "Lahore",
+      title: "2021 Toyota Corolla Altis Grande",
+      primary_image: null,
+      engine_capacity: "1798 cc",
+      description: "Single-owner sedan with full service history.",
+      condition_notes: "Minor curb rash on rear alloy.",
+      images: [],
+    },
+    result: null,
+    is_watchlisted: false,
+    server_time: serverTime,
+    ...overrides,
+  };
+}
+
+export function makeUser(overrides: Partial<User> = {}): User {
+  return {
+    id: "33333333-3333-4333-8333-333333333333",
+    email: "bidder@example.com",
+    full_name: "Ayesha Khan",
+    phone_number: "+923001234567",
+    is_email_verified: true,
+    is_staff: false,
+    is_active: true,
+    is_suspended: false,
+    can_bid: true,
+    notify_outbid: true,
+    notify_bid_accepted: true,
+    notify_auction_start: true,
+    notify_results: true,
+    date_joined: new Date().toISOString(),
+    created_at: new Date().toISOString(),
+    ...overrides,
+  };
+}
+
+export function makeAuctionState(overrides: Partial<AuctionState> = {}): AuctionState {
+  const auction = makeAuction();
+  return {
+    type: "AUCTION_STATE",
+    auction_id: auction.id,
+    server_time: auction.server_time,
+    status: auction.status,
+    currency: auction.currency,
+    starting_price: auction.starting_price,
+    current_price: auction.current_price,
+    minimum_increment: auction.minimum_increment,
+    minimum_next_bid: auction.minimum_next_bid,
+    has_bids: auction.has_bids,
+    bids_count: auction.bids_count,
+    start_at: auction.start_at,
+    ends_at: auction.effective_end_at,
+    original_end_at: auction.end_at,
+    anti_sniping_enabled: auction.anti_sniping_enabled,
+    extension_seconds: auction.extension_seconds,
+    maximum_extensions: auction.maximum_extensions,
+    extension_count: auction.extension_count,
+    published_at: auction.published_at,
+    closed_at: auction.closed_at,
+    ...overrides,
+  };
+}
